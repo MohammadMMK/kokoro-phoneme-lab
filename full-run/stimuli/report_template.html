@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e2e0da;
+    --accent: #2457d6;
+    --s1: #cdeccf; --s1-ink: #1d6b2a;
+    --s2: #fde2c8; --s2-ink: #9a4a00;
+    --s3: #e4dafb; --s3-ink: #5530a0;
+    --now: #1d1d1f;
+    --ipa: "Charis SIL", "Doulos SIL", "Gentium Plus", "Noto Serif", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1rem; margin: 0 0 8px; }
+  .meta { color: var(--muted); font-size: .9rem; margin-bottom: 20px; }
+  .overview { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 720px) { .overview { grid-template-columns: 1fr; } }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  table { border-collapse: collapse; font-size: .88rem; width: 100%; }
+  th, td { text-align: left; padding: 3px 8px 3px 0; vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ipa-font { font-family: var(--ipa); }
+  .tag { font-family: var(--ipa); padding: 0 5px; border-radius: 4px; white-space: nowrap; }
+  .set1 { background: var(--s1); color: var(--s1-ink); }
+  .set2 { background: var(--s2); color: var(--s2-ink); }
+  .set3 { background: var(--s3); color: var(--s3-ink); }
+  .panel { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0;
+           border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .panel-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .panel audio { width: 100%; margin-top: 10px; height: 36px; }
+  .label { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  button { font: inherit; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px;
+           background: var(--card); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  label.follow { font-size: .85rem; color: var(--muted); margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .legend { font-size: .82rem; color: var(--muted); margin-top: 6px; }
+  .legend .tag { font-family: inherit; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 12px 16px; margin-bottom: 10px; }
+  .card.playing { border-color: var(--accent); }
+  .card-head { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: .8rem; margin-bottom: 4px; }
+  .card-head .time { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .card-head button { font-size: .8rem; padding: 1px 10px; }
+  .ipa-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: baseline; }
+  .ipa { font-family: var(--ipa); font-size: 1.12rem; white-space: pre-wrap; word-break: break-word; }
+  .ref { color: var(--muted); font-size: 1rem; }
+  .ref .src { text-decoration: underline 2px; text-underline-offset: 3px; }
+  .ref .src.set1 { text-decoration-color: var(--s1-ink); background: none; color: inherit; }
+  .ref .src.set2 { text-decoration-color: var(--s2-ink); background: none; color: inherit; }
+  .ref .src.set3 { text-decoration-color: var(--s3-ink); background: none; color: inherit; }
+  .ipa span { border-radius: 3px; }
+  .ipa .now { background: var(--now); color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>__TITLE__</h1>
+  <div class="meta" id="meta"></div>
+
+  <div class="overview">
+    <div class="box">
+      <h2>Mapping sets</h2>
+      <table id="mappings"></table>
+    </div>
+    <div class="box">
+      <h2>Conditions</h2>
+      <table id="summary"></table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-row" id="condition-buttons">
+      <span class="label">Condition</span>
+      <label class="follow"><input type="checkbox" id="follow" checked> scroll with audio</label>
+    </div>
+    <audio id="player" controls preload="auto"></audio>
+    <div class="legend">
+      Replacements coloured by set:
+      <span class="tag set1">set 1</span> <span class="tag set2">set 2</span> <span class="tag set3">set 3</span>
+      · the reference line underlines the phoneme that was replaced
+      · <span class="tag" style="background:var(--now);color:#fff">dark</span> = phoneme being spoken.
+      Switching condition keeps the current sentence.
+    </div>
+  </div>
+
+  <div id="sentences"></div>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const run = data.run;
+const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+
+// ---- Header and overview tables ------------------------------------------
+document.getElementById("meta").textContent =
+  `voice ${run.voice} · speed ${run.speed} · seed ${run.seed} · ` +
+  `${data.reference.length} sentences in ${run.chunks.length} chunks ` +
+  `(${run.chunks.map(c => c.tokens_longest_condition).join(", ")} tokens) · ` +
+  `model ${run.model.repo}@${run.model.revision.slice(0, 7)} · kokoro ${run.software.kokoro}`;
+
+const sources = Object.keys(Object.values(run.mappings)[0]);
+const mt = document.getElementById("mappings");
+mt.innerHTML = `<tr><th>set</th>${sources.map(s => `<th class="ipa-font">${s} →</th>`).join("")}</tr>`;
+for (const [set, map] of Object.entries(run.mappings)) {
+  const tr = el("tr");
+  tr.appendChild(el("td")).appendChild(el("span", `tag set${set}`, set));
+  for (const s of sources) tr.appendChild(el("td")).appendChild(el("span", `tag set${set}`, map[s]));
+  mt.appendChild(tr);
+}
+const allowedRow = el("tr");
+allowedRow.innerHTML = `<td colspan="${sources.length + 1}" style="padding-top:8px;color:var(--muted)">
+  allowed clusters: <span class="ipa-font">${run.allowed_clusters.join(" · ")}</span></td>`;
+mt.appendChild(allowedRow);
+
+const st = document.getElementById("summary");
+const setNames = Object.keys(run.mappings);
+st.innerHTML = `<tr><th>condition</th><th class="num">duration</th>` +
+  setNames.map(s => `<th class="num">set ${s}</th>`).join("") + `<th>clusters</th></tr>`;
+for (const c of data.conditions) {
+  const tr = el("tr");
+  tr.appendChild(el("td", "", c.name));
+  tr.appendChild(el("td", "num", fmt(c.duration)));
+  for (const s of setNames) tr.appendChild(el("td", "num", c.summary.per_set[s] || "–"));
+  const td = tr.appendChild(el("td", "ipa-font"));
+  td.textContent = Object.entries(c.summary.clusters).map(([k, n]) => `${k.split("→")[1]} ${n}`).join(" · ");
+  st.appendChild(tr);
+}
+
+// ---- Sentence cards -------------------------------------------------------
+function drawIpa(container, ipa, marks) {
+  // marks: [start, end, className]
+  container.innerHTML = "";
+  const cls = new Array(ipa.length).fill("");
+  for (const [a, b, c] of marks) for (let i = a; i < b; i++) cls[i] = c;
+  const spans = [];
+  [...ipa].forEach((ch, i) => {
+    const s = el("span", cls[i], ch);
+    container.appendChild(s);
+    spans.push(s);
+  });
+  return spans;
+}
+
+const cards = data.reference.map((refIpa, i) => {
+  const card = el("div", "card");
+  card.innerHTML = `
+    <div class="card-head">
+      <span>Sentence ${i + 1}</span><span class="chunk"></span>
+      <button>▶ play</button><span class="time"></span>
+    </div>
+    <div class="ipa-row"><span class="label">reference</span><div class="ipa ref"></div></div>
+    <div class="ipa-row"><span class="label cond-name"></span><div class="ipa cond"></div></div>`;
+  card.querySelector("button").onclick = () => playSentence(i);
+  document.getElementById("sentences").appendChild(card);
+  return { card, refIpa, spans: [] };
+});
+
+// ---- Player ---------------------------------------------------------------
+const player = document.getElementById("player");
+const follow = document.getElementById("follow");
+let current = 0;        // condition index
+let stopAt = null;      // end time when playing a single sentence
+let stopFrom = 0;       // ...and its start
+let lit = null;         // highlighted span
+let litCard = null;
+
+function show(ci) {
+  const cond = data.conditions[ci];
+  cards.forEach((c, i) => {
+    const s = cond.sentences[i];
+    drawIpa(c.card.querySelector(".ref"), c.refIpa,
+            s.changes.map(([ra, rb, , , set]) => [ra, rb, `src set${set}`]));
+    c.spans = drawIpa(c.card.querySelector(".cond"), s.ipa,
+                      s.changes.map(([, , a, b, set]) => [a, b, `set${set}`]));
+    c.card.querySelector(".cond-name").textContent = cond.name;
+    c.card.querySelector(".chunk").textContent = `chunk ${s.chunk}`;
+    c.card.querySelector(".time").textContent = `${fmt(s.start)} – ${fmt(s.end)}`;
+  });
+  lit = null;
+}
+
+function sentenceAt(t) {
+  const ss = data.conditions[current].sentences;
+  for (let i = 0; i < ss.length; i++) if (t < ss[i].end) return i;
+  return ss.length - 1;
+}
+
+function selectCondition(ci) {
+  const wasPlaying = !player.paused;
+  const sentence = player.currentSrc ? sentenceAt(player.currentTime) : 0;
+  const singleSentence = stopAt !== null;
+  current = ci;
+  buttons.forEach((b, i) => b.classList.toggle("active", i === ci));
+  show(ci);
+  player.src = data.conditions[ci].audio;
+  player.addEventListener("loadedmetadata", () => {
+    const s = data.conditions[ci].sentences[sentence];
+    if (sentence > 0 || wasPlaying) player.currentTime = s.start;
+    stopAt = singleSentence ? s.end : null;
+    stopFrom = s.start;
+    if (wasPlaying) player.play();
+  }, { once: true });
+}
+
+function playSentence(i) {
+  const s = data.conditions[current].sentences[i];
+  stopAt = s.end;
+  stopFrom = s.start;
+  player.currentTime = s.start;
+  player.play();
+}
+
+function highlight() {
+  const t = player.currentTime;
+  if (stopAt !== null && t >= stopAt) { player.pause(); stopAt = null; }
+  const ss = data.conditions[current].sentences;
+  const i = sentenceAt(t);
+  const times = ss[i].times;
+  let j = -1;
+  if (t < ss[i].speech_end) for (let k = 0; k < times.length && times[k] <= t; k++) j = k;
+  const span = j >= 0 ? cards[i].spans[j] : null;
+  if (span !== lit) {
+    if (lit) lit.classList.remove("now");
+    if (span) span.classList.add("now");
+    lit = span;
+  }
+  if (litCard !== cards[i].card) {
+    if (litCard) litCard.classList.remove("playing");
+    litCard = cards[i].card;
+    litCard.classList.add("playing");
+    if (follow.checked && !player.paused) litCard.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+}
+
+let frame = null;
+const loop = () => { highlight(); if (!player.paused) frame = requestAnimationFrame(loop); };
+player.addEventListener("play", () => { cancelAnimationFrame(frame); loop(); });
+player.addEventListener("seeked", highlight);
+// Scrubbing outside the sentence being played ends single-sentence mode.
+player.addEventListener("seeking", () => {
+  const t = player.currentTime;
+  if (stopAt !== null && (t >= stopAt || t < stopFrom - 0.01)) stopAt = null;
+});
+
+const buttons = data.conditions.map((c, ci) => {
+  const b = el("button", "", c.name);
+  b.onclick = () => selectCondition(ci);
+  document.getElementById("condition-buttons").insertBefore(b, document.querySelector("label.follow"));
+  return b;
+});
+selectCondition(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+
+# generated results (re-create them with scripts/generate.py)
+outputs/*
+!outputs/.gitkeep

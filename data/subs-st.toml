@@ -1,0 +1,32 @@
+# The cluster "st": s and t replaced together, every combination.
+#   s -> θ, ʒ, z      t -> ʦ, tʰ, ɖ      = 9 versions + the original
+# then run:
+#     python scripts/generate.py data/subs-st.toml
+# Results go to outputs/<file name>/index.html
+
+voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
+speed = 1         # 1.0 = normal speed
+seed  = 42          # same seed + same settings = identical audio, every time
+
+# Kokoro reads the text in chunks. Chunks end at a sentence end and
+# hold between min_tokens and max_tokens IPA symbols (1 symbol = 1 token).
+min_tokens = 100
+max_tokens = 250
+
+text = """Questa sera il nostro maestro resta a casa.
+Stefano ha visto una strada stretta vicino alla stazione.
+Il mostro della foresta è stato visto questa estate.
+Nella stanza c'è una finestra e una vecchia statua.
+Sto studiando la storia del castello per l'esame di agosto.
+Il pasto di Ernesto è stato servito presto.
+Stasera la stella più lucente sta sopra la costa."""
+
+# Each block below replaces one IPA phoneme ("from") with each item in "to".
+# Every item makes one extra version of the audio, next to the original.
+# "from" and "to" are written in IPA, exactly as `scripts/show_phonemes.py` prints them.
+
+[[substitutions]]
+from = "st"
+to = [ "θʦ", "θtʰ", "θɖ",
+       "ʒʦ", "ʒtʰ", "ʒɖ",
+       "zʦ", "ztʰ", "zɖ" ]

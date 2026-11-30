@@ -1,0 +1,22 @@
+# Conda environment for the Kokoro full-run stimuli.
+#   create:   conda env create -f environment.yml
+#   activate: conda activate kokoro-lab
+#   update:   conda env update -f environment.yml --prune
+# Versions are the ones the audio was generated with (see outputs/*/run.json).
+# The name matches the earlier phoneme-lab environment, so an existing
+# kokoro-lab env already has everything; rename it to keep them separate.
+name: kokoro-lab
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12        # Kokoro needs 3.10-3.12 (tomllib needs 3.11+)
+  - pip
+  - pip:
+      # CPU-only PyTorch (smaller download; no GPU needed)
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch==2.15.0
+      - kokoro==0.9.4             # pinned: stimuli/synth.py relies on KModel's output
+      - huggingface_hub==2.5.0    # model and voice download
+      - soundfile==0.14.0
+      - numpy==2.5.5
+      - praat-parselmouth==0.4.7  # only for scripts/check_alignment.py

@@ -1,0 +1,29 @@
+
+# then run:
+#     python scripts/generate.py data/subs-s.toml
+# Results go to outputs/<file name>/index.html
+
+voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
+speed = 1         # 1.0 = normal speed
+seed  = 42          # same seed + same settings = identical audio, every time
+
+# Kokoro reads the text in chunks. Chunks end at a sentence end and
+# hold between min_tokens and max_tokens IPA symbols (1 symbol = 1 token).
+min_tokens = 100
+max_tokens = 250
+
+text = """Sessanta studenti stanchi salgono sulle scale scure; Silvia sorride sempre sotto il sole.
+Sandro spesso sbaglia strada sulla statale; Sabrina scrive sei messaggi a sua sorella.
+Sul sentiero sassoso scivolano sei scoiattoli spaventati; Stefano sente strani suoni sotto il sasso.
+Stasera Susanna prepara spaghetti con sugo di salsiccia; Sergio assaggia, sospira e sceglie il secondo.
+Sotto le stelle sussurra la sera; Sofia si sveglia sempre stanca, senza sapere se sogna."""
+
+# Each block below replaces one IPA phoneme ("from") with each item in "to".
+# Every item makes one extra version of the audio, next to the original.
+# "from" and "to" are written in IPA, exactly as `scripts/show_phonemes.py` prints them.
+
+[[substitutions]]
+from = "s"
+to = [  "ʒ", "ʃ", 'ʂ', 'ʦ', 'θ', 'z' ]  
+
+

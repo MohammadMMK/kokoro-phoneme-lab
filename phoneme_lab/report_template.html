@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e2e0da;
+    --accent: #2457d6; --old: #fde2c8; --old-ink: #9a4a00; --new: #cdeccf; --new-ink: #1d6b2a;
+    --now: #2457d6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: .9rem; margin-bottom: 24px; }
+  .panel { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0;
+           border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .panel-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .panel audio { width: 100%; margin-top: 10px; height: 36px; }
+  .label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
+  button { font: inherit; font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Noto Serif", serif;
+           padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px;
+           background: var(--card); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 16px 18px; margin-bottom: 14px; }
+  .card-head { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; }
+  .text { font-size: 1.1rem; margin: 4px 0 10px; }
+  .variant-name { text-transform: none; font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Noto Serif", serif; }
+  .ipa-row { display: grid; grid-template-columns: 80px 1fr; gap: 8px; align-items: baseline; margin: 2px 0; }
+  .ipa { font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Noto Serif", serif;
+         font-size: 1.15rem; white-space: pre-wrap; word-break: break-word; }
+  .ipa span { border-radius: 3px; transition: background .05s; }
+  .old { background: var(--old); color: var(--old-ink); }
+  .new { background: var(--new); color: var(--new-ink); font-weight: 600; }
+  .ipa .now, .legend .now { background: var(--now); color: #fff; }
+  .hidden { display: none; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+  .card audio { width: 100%; height: 36px; }
+  .legend { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .legend span { padding: 0 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>__TITLE__</h1>
+  <div class="meta" id="meta"></div>
+
+  <div class="panel">
+    <div class="panel-row" id="global-buttons"><span class="label">All sentences</span></div>
+    <audio id="full-audio" controls preload="none"></audio>
+    <div class="legend">
+      <span class="old">orange</span> = phoneme that gets replaced ·
+      <span class="new">green</span> = replacement ·
+      <span class="now">blue</span> = phoneme being spoken
+    </div>
+  </div>
+
+  <div id="sentences"></div>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+
+// ---- Header ---------------------------------------------------------------
+document.getElementById("meta").textContent =
+  `voice ${data.voice} · speed ${data.speed} · seed ${data.seed} · ` +
+  `${data.sentences.length} sentences in ${data.chunks.length} chunks ` +
+  `(${data.chunks.map(c => c.tokens).join(", ")} tokens)`;
+
+// ---- Helpers --------------------------------------------------------------
+// Draw an IPA string as one <span> per character; `spans` ([start, end] pairs)
+// get the CSS class `cls`.
+function drawIpa(element, ipa, spans, cls) {
+  element.innerHTML = "";
+  const marked = new Array(ipa.length).fill(false);
+  for (const [a, b] of spans) for (let i = a; i < b; i++) marked[i] = true;
+  [...ipa].forEach((ch, i) => {
+    const span = document.createElement("span");
+    span.textContent = ch;
+    if (marked[i]) span.className = cls;
+    element.appendChild(span);
+  });
+}
+
+function makeButtons(container, onClick) {
+  return data.variants.map((v, i) => {
+    const b = document.createElement("button");
+    b.textContent = v.label;
+    b.onclick = () => onClick(i);
+    container.appendChild(b);
+    return b;
+  });
+}
+
+function setActive(buttons, index) {
+  buttons.forEach((b, i) => b.classList.toggle("active", i === index));
+}
+
+// While audio plays, highlight the phoneme being spoken (blue).
+// getTarget() returns {element, times}: the IPA line and its phoneme start times.
+function followAudio(audio, getTarget) {
+  let frame = null;
+  const step = () => {
+    const { element, times } = getTarget();
+    const t = audio.currentTime;
+    let current = -1;
+    for (let i = 0; i < times.length && times[i] <= t; i++) current = i;
+    [...element.children].forEach((s, i) => s.classList.toggle("now", i === current));
+    if (!audio.paused) frame = requestAnimationFrame(step);
+  };
+  audio.addEventListener("play", () => { cancelAnimationFrame(frame); step(); });
+  audio.addEventListener("seeked", step);
+  audio.addEventListener("ended", () => {
+    cancelAnimationFrame(frame);
+    [...getTarget().element.children].forEach(s => s.classList.remove("now"));
+  });
+}
+
+// ---- One card per sentence -------------------------------------------------
+const cards = data.sentences.map((s, index) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-head"><span>Sentence ${index + 1}</span><span>chunk ${s.chunk + 1}</span></div>
+    <div class="text"></div>
+    <div class="ipa-row"><span class="label">original</span><div class="ipa original"></div></div>
+    <div class="ipa-row variant-row"><span class="label variant-name"></span><div class="ipa variant"></div></div>
+    <div class="buttons"></div>
+    <audio controls preload="none"></audio>`;
+  card.querySelector(".text").textContent = s.text;
+  document.getElementById("sentences").appendChild(card);
+
+  const audio = card.querySelector("audio");
+  const original = card.querySelector(".original");
+  const variant = card.querySelector(".variant");
+  let selected = 0;
+
+  function show(v, autoplay) {
+    selected = v;
+    const version = s.versions[v];
+    drawIpa(original, s.ipa, version.source_spans, "old");
+    drawIpa(variant, version.ipa, version.target_spans, "new");
+    card.querySelector(".variant-name").textContent = data.variants[v].label;
+    card.querySelector(".variant-row").classList.toggle("hidden", v === 0);
+    audio.src = version.audio;
+    setActive(buttons, v);
+    if (autoplay) audio.play();
+  }
+
+  const buttons = makeButtons(card.querySelector(".buttons"), v => show(v, true));
+  // The blue highlight follows the line that is being played.
+  followAudio(audio, () => ({
+    element: selected === 0 ? original : variant,
+    times: s.versions[selected].times,
+  }));
+  show(0, false);
+  return { show };
+});
+
+// ---- Global switch + whole-text audio --------------------------------------
+const fullAudio = document.getElementById("full-audio");
+const globalButtons = makeButtons(document.getElementById("global-buttons"), v => {
+  cards.forEach(c => c.show(v, false));
+  fullAudio.src = data.full_audio[v];
+  setActive(globalButtons, v);
+});
+fullAudio.src = data.full_audio[0];
+setActive(globalButtons, 0);
+</script>
+</body>
+</html>

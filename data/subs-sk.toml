@@ -1,0 +1,34 @@
+# The cluster "sk": s and k replaced together, every combination.
+#   s -> θ, ʒ, z      k -> x, ɡ, kʰ      = 9 versions + the original
+# Only "sc" before a, o, u and "sch" give sk; "sce", "sci" are ʃ in Italian.
+# then run:
+#     python scripts/generate.py data/subs-sk.toml
+# Results go to outputs/<file name>/index.html
+
+voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
+speed = 1         # 1.0 = normal speed
+seed  = 42          # same seed + same settings = identical audio, every time
+
+# Kokoro reads the text in chunks. Chunks end at a sentence end and
+# hold between min_tokens and max_tokens IPA symbols (1 symbol = 1 token).
+min_tokens = 100
+max_tokens = 250
+
+text = """Francesco esce dalla scuola con le scarpe sporche.
+Nel bosco fresco c'è una scala di legno.
+Il pescatore mette il pesce nella tasca dello zaino.
+Scopriamo uno scoiattolo sulla schiena del cavallo.
+La scatola nella scrivania è piena di dischi.
+Uno scherzo del maschio ha fatto ridere la scolaresca.
+Il tedesco scrive un discorso sulla Scozia.
+Scusa, esco a comprare una pesca e un fiasco."""
+
+# Each block below replaces one IPA phoneme ("from") with each item in "to".
+# Every item makes one extra version of the audio, next to the original.
+# "from" and "to" are written in IPA, exactly as `scripts/show_phonemes.py` prints them.
+
+[[substitutions]]
+from = "sk"
+to = [ "θx", "θɡ", "θkʰ",
+       "ʒx", "ʒɡ", "ʒkʰ",
+       "zx", "zɡ", "zkʰ" ]

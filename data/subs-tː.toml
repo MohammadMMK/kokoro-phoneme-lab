@@ -1,0 +1,33 @@
+# Geminate t: what happens when "tː" becomes "dː" (long d) or "dd" (two d's)?
+# In this Kokoro IPA a geminate is written with the length mark: tutto -> tˈutːo.
+# Replacing only "t" (as in subs-t.toml) turns "tː" into "dː", but the
+# second half of the geminate may still sound like t. Here the whole "tː"
+# is replaced, once as "dː" and once as "dd".
+# then run:
+#     python scripts/generate.py data/subs-tː.toml
+# Results go to outputs/<file name>/index.html
+
+voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
+speed = 1         # 1.0 = normal speed
+seed  = 42          # same seed + same settings = identical audio, every time
+
+# Kokoro reads the text in chunks. Chunks end at a sentence end and
+# hold between min_tokens and max_tokens IPA symbols (1 symbol = 1 token).
+min_tokens = 100
+max_tokens = 250
+
+text = """Tutti i gatti sotto il tetto aspettano il latte.
+Matteo mette sette fette di ricotta nel piatto.
+Otto ragazzette guardano attente la notte di ottobre.
+Il vecchio letto della soffitta è tutto rotto.
+Benedetta ha detto che la lettera è arrivata stamattina.
+Nella cittadina tutte le botteghe sono aperte fino a sette.
+Abbiamo fatto una bella passeggiata sotto le stelle."""
+
+# Each block below replaces one IPA phoneme ("from") with each item in "to".
+# Every item makes one extra version of the audio, next to the original.
+# "from" and "to" are written in IPA, exactly as `scripts/show_phonemes.py` prints them.
+
+[[substitutions]]
+from = "tː"
+to = [ "dː", "dd" ]
