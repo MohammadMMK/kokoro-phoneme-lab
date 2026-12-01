@@ -14,6 +14,7 @@ class Variant:
     label: str                 # shown in the HTML, e.g. "p → β"
     source: str | None = None  # phoneme to replace (None for the original)
     target: str | None = None  # what to put instead
+    extra: dict[str, str] | None = None  # replaced together with source, e.g. {"S": "θθ"}
 
 
 @dataclass
@@ -45,8 +46,15 @@ def load_settings(path: str | Path) -> Settings:
     variants = [Variant(label="original")]
     for rule in raw.get("substitutions", []):
         source = rule["from"]
+        # Kokoro writes a long s as one symbol, "S". With double_long_s = true,
+        # each S becomes the replacement written twice (S -> θθ when s -> θ).
+        double = rule.get("double_long_s", False)
+        if double and source != "s":
+            raise ValueError(f'double_long_s only works with from = "s", not {source!r}')
         for target in rule["to"]:
-            variants.append(Variant(label=f"{source} → {target}", source=source, target=target))
+            extra = {"S": target * 2} if double else None
+            label = f"{source} → {target}" + (f" (S → {target * 2})" if double else "")
+            variants.append(Variant(label=label, source=source, target=target, extra=extra))
 
     return Settings(
         name=raw.get("name", path.stem),

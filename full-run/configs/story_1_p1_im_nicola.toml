@@ -1,0 +1,43 @@
+# The whole of story_1_p1, read by im_nicola at speed 0.85, in the four manipulated conditions.
+#   python scripts/generate.py configs/story_1_p1_im_nicola.toml
+
+name     = "story_1_p1_im_nicola"   # output folder: outputs/<name>/
+data_dir = "../data/ipa"       # relative to this file; one sub-folder per condition
+story    = "story_1_p1"        # <data_dir>/<condition>/<story>.txt, one sentence per line
+fraction = 1.0                 # the whole story
+
+voice = "im_nicola"
+speed = 0.85
+seed  = 42                     # same seed + same settings + same machine = identical audio
+
+min_tokens = 100               # chunk size (Kokoro tokens); chunks end at sentence ends
+max_tokens = 250
+
+# Phoneme times = Kokoro's predicted durations shifted earlier by this lag;
+# measured for im_nicola at 0.85 with scripts/check_alignment.py.
+alignment_lag_ms = 52.5
+
+# Unmanipulated text: used to find and label every change, and to choose the
+# voice style vector (the same for all conditions). It is not synthesized.
+reference = "original"
+
+# s+t and s+k must come from the same set (also in the inconsistent condition).
+# The run stops if any cluster in the input is not one of these.
+allowed_clusters = ["θʦ", "ʒtʰ", "zɖ", "θx", "ʒɡ", "zkʰ"]
+
+# Condition folder -> mapping sets it may use (checked on every phoneme).
+[conditions]
+consistent_1 = ["1"]
+consistent_2 = ["2"]
+consistent_3 = ["3"]
+inconsistent = ["1", "2", "3"]
+
+# The three phoneme mappings: source phoneme -> replacement.
+# Long s ("sː" in the input; Kokoro's own phonemizer writes "S") has its own entry:
+# θ is doubled (θθ, never θː), ʒ and z keep the length mark. Long t and k are
+# their short replacement + ː (ʦː tʰː ɖː, xː ɡː kʰː). The run stops if a long s
+# is written any other way (e.g. θː), or with symbols from two sets.
+[mappings]
+1 = { s = "θ", t = "ʦ",  k = "x",  "sː" = "θθ" }
+2 = { s = "ʒ", t = "tʰ", k = "ɡ",  "sː" = "ʒː" }
+3 = { s = "z", t = "ɖ",  k = "kʰ", "sː" = "zː" }

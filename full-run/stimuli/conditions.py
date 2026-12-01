@@ -59,66 +59,106 @@ class Change:
         return asdict(self)
 
 
-def align(reference: str, manipulated: str, mappings: dict[str, dict[str, str]]):
-    """Find every replacement in `manipulated` relative to `reference`.
+def _walk(reference: str, manipulated: str, mappings: dict[str, dict[str, str]]):
+    """Match `manipulated` to `reference` unit by unit.
 
-    Returns (changes, unchanged): unchanged = reference positions of source
-    phonemes that were left as they are (e.g. the s in a long "ss").
+    A unit is a source in the mappings (s, t, k, or a longer one such as the
+    long s "sː"; longer sources are tried first) or any other single symbol.
+    Returns (ref_start, ref_end, start, end, set) per unit: the part of
+    `manipulated` it became and the mapping set (None if unchanged).
     Raises ValueError if the two differ in anything other than a replacement.
     """
-    options = {}  # source phoneme -> [(replacement, set)], longest first
+    options = {}  # source -> [(replacement, set)], longest replacement first
     for set_name, mapping in mappings.items():
         for source, target in mapping.items():
             options.setdefault(source, []).append((target, set_name))
     for source in options:
         options[source].sort(key=lambda o: -len(o[0]))
+    sources = sorted(options, key=len, reverse=True)
 
-    changes, unchanged = [], []
+    units = []
     i = j = 0
     while i < len(reference):
-        ch = reference[i]
-        if ch in options:
-            for target, set_name in options[ch]:
-                if manipulated.startswith(target, j):
-                    changes.append(Change(i, i + 1, j, j + len(target), ch, target, set_name))
-                    j += len(target)
+        for source in sources:
+            if reference.startswith(source, i):
+                match = next(((t, s) for t, s in options[source] if manipulated.startswith(t, j)), None)
+                if match:
+                    target, set_name = match
+                    units.append((i, i + len(source), j, j + len(target), set_name))
+                    i, j = i + len(source), j + len(target)
                     break
-            else:
-                if manipulated[j:j + 1] != ch:
-                    raise ValueError(f"unexpected symbol at {i}: {reference[max(0, i - 8):i + 8]!r} "
-                                     f"vs {manipulated[max(0, j - 8):j + 8]!r}")
-                unchanged.append(i)
-                j += 1
         else:
-            if manipulated[j:j + 1] != ch:
+            if manipulated[j:j + 1] != reference[i]:
                 raise ValueError(f"unexpected symbol at {i}: {reference[max(0, i - 8):i + 8]!r} "
                                  f"vs {manipulated[max(0, j - 8):j + 8]!r}")
-            j += 1
-        i += 1
+            units.append((i, i + 1, j, j + 1, None))
+            i, j = i + 1, j + 1
     if j != len(manipulated):
         raise ValueError(f"extra symbols at the end: {manipulated[j:]!r}")
+    return units
+
+
+def align(reference: str, manipulated: str, mappings: dict[str, dict[str, str]]):
+    """Find every replacement in `manipulated` relative to `reference`.
+
+    Returns (changes, unchanged): unchanged = reference positions of single
+    source phonemes (s, t, k) that were left as they are.
+    Raises ValueError if the two differ in anything other than a replacement.
+    """
+    sources = {s for mapping in mappings.values() for s in mapping}
+    changes, unchanged = [], []
+    for ref_start, ref_end, start, end, set_name in _walk(reference, manipulated, mappings):
+        if set_name is not None:
+            changes.append(Change(ref_start, ref_end, start, end, reference[ref_start:ref_end],
+                                  manipulated[start:end], set_name))
+        elif reference[ref_start] in sources:
+            unchanged.append(ref_start)
 
     # Mark s+t and s+k clusters (adjacent in the reference).
     by_pos = {c.ref_start: c for c in changes}
     for c in changes:
         nxt = by_pos.get(c.ref_end)
-        if c.source == "s" and nxt is not None and nxt.source in ("t", "k"):
+        if c.source == "s" and nxt is not None and nxt.source in ("s", "t", "k"):
             c.cluster = nxt.cluster = "s" + nxt.source
     return changes, unchanged
 
 
+def split_geminates(reference: str, changes: list[Change], mappings: dict[str, dict[str, str]]):
+    """Long consonants in the reference and how each was realised.
+
+    Returns (realisations, problems). realisations: "sː→θθ", "tː→ʦː", ...
+    problems: a long consonant that has its own source in the mappings (e.g. "sː")
+    but was replaced as a short one plus ː (e.g. "θː" instead of "θθ").
+    """
+    long_sources = {s for mapping in mappings.values() for s in mapping if s.endswith("ː")}
+    realisations, problems = [], []
+    for c in changes:
+        if c.source.endswith("ː"):
+            realisations.append(f"{c.source}→{c.target}")
+        elif reference[c.ref_end:c.ref_end + 1] == "ː":
+            if c.source + "ː" in long_sources:
+                problems.append(f"long {c.source} written {c.target}ː; allowed: "
+                                f"{sorted(m[c.source + 'ː'] for m in mappings.values())}")
+            realisations.append(f"{c.source}ː→{c.target}ː")
+    return realisations, problems
+
+
 def cluster_realisations(reference: str, changes: list[Change]) -> list[tuple[str, str, int]]:
-    """Every s+t / s+k in the reference: (cluster, how it was realised, reference position).
+    """Every long s (ss) and s+t / s+k in the reference: (cluster, how it was realised, position).
 
     Also catches clusters where only one of the two phonemes was replaced.
     """
     by_pos = {c.ref_start: c for c in changes}
     found = []
-    for i in range(len(reference) - 1):
-        if reference[i] == "s" and reference[i + 1] in "tk":
+    i = 0
+    while i < len(reference) - 1:
+        if reference[i] == "s" and reference[i + 1] in "stk":
             first, second = by_pos.get(i), by_pos.get(i + 1)
             realised = (first.target if first else "s") + (second.target if second else reference[i + 1])
             found.append((reference[i:i + 2], realised, i))
+            i += 2
+        else:
+            i += 1
     return found
 
 

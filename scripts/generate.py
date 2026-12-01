@@ -36,7 +36,7 @@ def make_versions(ipa: str, settings: Settings) -> list[dict]:
         if variant.source is None:
             versions.append({"ipa": ipa, "source_spans": [], "target_spans": []})
         else:
-            new_ipa, source_spans, target_spans = substitute(ipa, variant.source, variant.target)
+            new_ipa, source_spans, target_spans = substitute(ipa, variant.source, variant.target, variant.extra)
             versions.append({"ipa": new_ipa, "source_spans": source_spans, "target_spans": target_spans})
     return versions
 
@@ -137,7 +137,8 @@ def main():
         "voice": settings.voice,
         "speed": settings.speed,
         "seed": settings.seed,
-        "variants": [{"label": v.label, "source": v.source, "target": v.target} for v in settings.variants],
+        "variants": [{"label": v.label, "source": v.source, "target": v.target, "also": v.extra}
+                     for v in settings.variants],
         "chunks": [{"sentences": chunk, "tokens": n} for chunk, n in zip(chunks, chunk_tokens)],
         "sentences": sentences,
         "full_audio": full_audio_files,

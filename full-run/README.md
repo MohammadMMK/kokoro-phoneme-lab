@@ -9,20 +9,26 @@ it deterministically, and saves audio, metadata and one HTML page per run.
 
 The three source phonemes are replaced by one of three **mapping sets**:
 
-| set | s → | t → | k → |
-|---|---|---|---|
-| 1 | θ | ʦ | x |
-| 2 | ʒ | tʰ | ɡ |
-| 3 | z | ɖ | kʰ |
+| set | s → | t → | k → | long s (sː) → | long t (tː) → | long k (kː) → |
+|---|---|---|---|---|---|---|
+| 1 | θ | ʦ | x | θθ | ʦː | xː |
+| 2 | ʒ | tʰ | ɡ | ʒː | tʰː | ɡː |
+| 3 | z | ɖ | kʰ | zː | ɖː | kʰː |
 
 | condition | uses |
 |---|---|
 | `consistent_1` | set 1 everywhere |
 | `consistent_2` | set 2 everywhere |
 | `consistent_3` | set 3 everywhere |
-| `inconsistent` | a random set per phoneme, **except** that an s+t / s+k cluster always takes both phonemes from one set: only `θʦ ʒtʰ zɖ` and `θx ʒɡ zkʰ` |
+| `inconsistent` | a random set per phoneme, **except** that a long consonant is one phoneme with one set, and an s+t / s+k cluster always takes both phonemes from one set: only `θʦ ʒtʰ zɖ` and `θx ʒɡ zkʰ` |
 
-The `s` of a long `ss` is left unchanged in every condition (as in the input files).
+**Long consonants.** The input writes them with `ː` (`sː tː kː`).
+Kokoro's own phonemizer writes long s as one symbol `S` (espeak's `s^s`, mapped by misaki);
+the script reads an `S` as `sː`. Long s has its own entry in `[mappings]` because θ is doubled
+(`θθ`, never `θː`), while ʒ and z keep the length mark. The run stops if a long s is written
+any other way (`θː`, or two sets such as `θʒ`). Kokoro's `T` is the English flap, not a long t.
+Each run prints, and saves in `metadata.json` (`summary.geminates`), how every long consonant
+was realised, and the phonemes left unchanged (should be none).
 
 ## Setup
 
@@ -36,14 +42,19 @@ The first run downloads the model (~330 MB) and the voice from Hugging Face.
 ## Run
 
 ```bash
-python scripts/generate.py configs/story_1_p1_half.toml
-python scripts/check_reproducibility.py configs/story_1_p1_half.toml   # optional
-python scripts/check_alignment.py configs/story_1_p1_half.toml         # optional
+python scripts/generate.py configs/story_1_p1_im_nicola.toml
+python scripts/check_reproducibility.py configs/story_1_p1_im_nicola.toml   # optional
+python scripts/check_alignment.py configs/story_1_p1_im_nicola.toml         # optional
 ```
 
-`configs/story_1_p1_half.toml`: first half of `story_1_p1`, voice `im_nicola`,
-speed 0.85, seed 42. For another story or part, copy the file and change `story`
-and `fraction` (`1.0` = the whole story).
+| config | text | voice | speed | timing lag |
+|---|---|---|---|---|
+| `story_1_p1_im_nicola.toml` | all of story_1_p1 | im_nicola | 0.85 | 52.5 ms |
+| `story_1_p1_if_sara.toml` | all of story_1_p1 | if_sara | 0.8 | 62.5 ms |
+| `story_1_p1_half.toml` | first half of story_1_p1 | im_nicola | 0.85 | 52.5 ms |
+
+All use seed 42. For another story or part, copy a file and change `name`, `story` and
+`fraction` (`0.5` = the first half).
 
 ## Input
 
@@ -52,8 +63,8 @@ and `fraction` (`1.0` = the whole story).
 
 - find every replaced phoneme and its set (for the metadata and the highlighting),
 - **check the input**: the run stops if a condition differs from the reference in
-  anything other than an allowed replacement, uses a set it should not, or has an
-  s+t / s+k cluster outside `allowed_clusters`,
+  anything other than an allowed replacement, uses a set it should not, or has a
+  long s written the wrong way, or an s+t / s+k cluster outside `allowed_clusters`,
 - choose the voice style vector (see below).
 
 Symbols Kokoro does not know are removed, with a note (Kokoro would skip them anyway).

@@ -33,7 +33,8 @@ sys.stdout.reconfigure(encoding="utf-8")  # IPA in the Windows terminal
 
 from stimuli import REPO_ID  # noqa: E402
 from stimuli.chunking import chunk_size, make_chunks, split_long  # noqa: E402
-from stimuli.conditions import align, cluster_realisations, first_part, load_vocab, read_sentences  # noqa: E402
+from stimuli.conditions import (align, cluster_realisations, first_part, load_vocab,  # noqa: E402
+                                read_sentences, split_geminates)
 from stimuli.config import load_settings  # noqa: E402
 from stimuli.report import write_report  # noqa: E402
 from stimuli.synth import SAMPLE_RATE, Synthesizer, model_revision  # noqa: E402
@@ -55,6 +56,10 @@ def load_texts(settings, vocab):
     counts = {name: len(t) for name, t in texts.items()}
     if len(set(counts.values())) != 1:
         raise ValueError(f"conditions have different numbers of sentences: {counts}")
+
+    # Kokoro's phonemizer writes long s as one symbol "S"; the input files write "sː".
+    for name in names:
+        texts[name] = [t.replace("S", "sː") for t in texts[name]]
 
     n = first_part(texts[settings.reference], settings.fraction)
     total = len(texts[settings.reference])
@@ -82,6 +87,8 @@ def check_changes(settings, sentences):
                 if c.set not in sets:
                     problems.append(f"{cond} sentence {i + 1}: {c.source}->{c.target} is from set {c.set}, "
                                     f"but this condition may only use sets {sets}")
+            for problem in split_geminates(s[settings.reference], found, settings.mappings)[1]:
+                problems.append(f"{cond} sentence {i + 1}: {problem}")
             for cluster, realised, pos in cluster_realisations(s[settings.reference], found):
                 if allowed and realised not in allowed:
                     problems.append(f"{cond} sentence {i + 1}: cluster {cluster} realised as {realised!r} "
@@ -92,8 +99,9 @@ def check_changes(settings, sentences):
     return changes
 
 
-def summarise(entries, reference_sentences):
-    """Counts of replacements per source/target/set and of cluster realisations."""
+def summarise(entries, reference_sentences, mappings):
+    """Counts of replacements per source/target/set, of clusters and of long consonants."""
+    geminates = Counter()
     per_target = Counter()
     per_set = Counter()
     clusters = Counter()
@@ -104,10 +112,12 @@ def summarise(entries, reference_sentences):
             per_set[c.set] += 1
         for cluster, realised, _ in cluster_realisations(ref, entry["changes"]):
             clusters[f"{cluster}→{realised}"] += 1
+        geminates.update(split_geminates(ref, entry["changes"], mappings)[0])
         for pos in entry["unchanged"]:
             unchanged[ref[pos]] += 1
     return {"replacements": dict(sorted(per_target.items())), "per_set": dict(sorted(per_set.items())),
-            "clusters": dict(sorted(clusters.items())), "unchanged_source_phonemes": dict(unchanged)}
+            "clusters": dict(sorted(clusters.items())), "geminates": dict(sorted(geminates.items())),
+            "unchanged_source_phonemes": dict(unchanged)}
 
 
 def main():
@@ -129,7 +139,7 @@ def main():
     sentences, source_line, n_used, n_total, removed = load_texts(settings, vocab)
     changes = check_changes(settings, sentences)
     print(f"  all {len(conditions)} conditions use only their own mapping sets; "
-          f"every s+t / s+k cluster is one of {settings.allowed_clusters}")
+          f"every s+t / s+k cluster is one of {settings.allowed_clusters}; long s is never X+ː")
 
     # 2. Chunks: same sentence groups for all conditions, sized on the longest one.
     lengths = [max(len(s[c]) for c in conditions) for s in sentences]
@@ -227,7 +237,7 @@ def main():
             "audio": "full.wav",
             "duration_s": round(len(full) / SAMPLE_RATE, 4),
             "sha256": sha256(cond_dir / "full.wav"),
-            "summary": summarise(changes[cond], [s[ref] for s in sentences]),
+            "summary": summarise(changes[cond], [s[ref] for s in sentences], settings.mappings),
             "removed_symbols": removed[cond],
             "chunks": chunk_meta,
             "sentences": sent_meta,
@@ -235,6 +245,8 @@ def main():
         (cond_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
         results[cond] = meta
         print(f"  {meta['duration_s']:.1f} s, {sum(meta['summary']['per_set'].values())} replaced phonemes")
+        print(f"  geminates: {meta['summary']['geminates']}; left unchanged: "
+              f"{meta['summary']['unchanged_source_phonemes'] or 'none'}")
 
     # 4. Run-level metadata and the HTML page.
     run = {

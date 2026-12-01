@@ -82,6 +82,10 @@ Tips:
   In this Kokoro IPA, long consonants use `ː` (`pːikːolo`), affricates are
   single symbols (`ʦ ʣ ʧ ʤ`), and a long *s* is written `S`.
 - `from` can be several symbols, for example `"kː"` or `"ˈa"`.
+- A long s is the single symbol `S`, so `from = "s"` does **not** change it.
+  Add `double_long_s = true` to the block to replace each `S` with the
+  replacement written twice in the same version (`s → θ` and `S → θθ`).
+  Long t and k are written `tː` / `kː` and need their own block if you want them changed.
 - `to` may only use symbols from Kokoro's vocabulary. If it doesn't, the script stops with an error.
   It also warns when `from` never appears in your text.
 

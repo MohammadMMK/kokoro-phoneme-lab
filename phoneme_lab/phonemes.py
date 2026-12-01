@@ -51,8 +51,12 @@ def check_symbols(symbols: str, vocab: dict[str, int], what: str) -> None:
         )
 
 
-def substitute(ipa: str, source: str, target: str):
+def substitute(ipa: str, source: str, target: str, extra: dict[str, str] | None = None):
     """Replace every `source` in `ipa` with `target`.
+
+    extra: more {source: target} pairs replaced in the same pass, e.g.
+           {"S": "θθ"} so that the long s changes together with s.
+           Longer sources are matched first.
 
     Returns (new_ipa, source_spans, target_spans):
       source_spans: [start, end] of each replaced part in the ORIGINAL ipa
@@ -62,13 +66,16 @@ def substitute(ipa: str, source: str, target: str):
     pieces, source_spans, target_spans = [], [], []
     new_length = 0
     pos = 0
-    for match in re.finditer(re.escape(source), ipa):
+    replacements = {source: target, **(extra or {})}
+    pattern = "|".join(re.escape(s) for s in sorted(replacements, key=len, reverse=True))
+    for match in re.finditer(pattern, ipa):
+        new = replacements[match.group()]
         unchanged = ipa[pos:match.start()]
-        pieces += [unchanged, target]
+        pieces += [unchanged, new]
         new_length += len(unchanged)
         source_spans.append([match.start(), match.end()])
-        target_spans.append([new_length, new_length + len(target)])
-        new_length += len(target)
+        target_spans.append([new_length, new_length + len(new)])
+        new_length += len(new)
         pos = match.end()
     pieces.append(ipa[pos:])
     return "".join(pieces), source_spans, target_spans

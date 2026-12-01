@@ -4,7 +4,7 @@
 # Results go to outputs/<file name>/index.html
 
 voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
-speed = 1         # 1.0 = normal speed
+speed = 0.85         # 1.0 = normal speed
 seed  = 42          # same seed + same settings = identical audio, every time
 
 # Kokoro reads the text in chunks. Chunks end at a sentence end and
@@ -24,6 +24,7 @@ Sotto le stelle sussurra la sera; Sofia si sveglia sempre stanca, senza sapere s
 
 [[substitutions]]
 from = "s"
-to = [  "ʒ", "ʃ", 'ʂ', 'ʦ', 'θ', 'z' ]  
+double_long_s = true   # long s (Kokoro writes "S") becomes the replacement twice: S -> θθ, ʒʒ, ...
+to = [ 'θ', "ʒ", 'z', "ʃ", 'ʦ', 'ʂ', 'ꭧ' ]  
 
 

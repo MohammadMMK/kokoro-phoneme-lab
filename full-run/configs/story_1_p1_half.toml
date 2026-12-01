@@ -34,7 +34,11 @@ consistent_3 = ["3"]
 inconsistent = ["1", "2", "3"]
 
 # The three phoneme mappings: source phoneme -> replacement.
+# Long s ("sː" in the input; Kokoro's own phonemizer writes "S") has its own entry:
+# θ is doubled (θθ, never θː), ʒ and z keep the length mark. Long t and k are
+# their short replacement + ː (ʦː tʰː ɖː, xː ɡː kʰː). The run stops if a long s
+# is written any other way (e.g. θː), or with symbols from two sets.
 [mappings]
-1 = { s = "θ", t = "ʦ",  k = "x"  }
-2 = { s = "ʒ", t = "tʰ", k = "ɡ"  }
-3 = { s = "z", t = "ɖ",  k = "kʰ" }
+1 = { s = "θ", t = "ʦ",  k = "x",  "sː" = "θθ" }
+2 = { s = "ʒ", t = "tʰ", k = "ɡ",  "sː" = "ʒː" }
+3 = { s = "z", t = "ɖ",  k = "kʰ", "sː" = "zː" }
