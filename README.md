@@ -82,6 +82,9 @@ Tips:
   In this Kokoro IPA, long consonants use `ː` (`pːikːolo`), affricates are
   single symbols (`ʦ ʣ ʧ ʤ`), and a long *s* is written `S`.
 - `from` can be several symbols, for example `"kː"` or `"ˈa"`.
+- `from` can also be a list, to change several phonemes **together** in the same
+  version: `from = ["e", "ɛ"]` with `to = ["ø", "ə"]` gives 2 versions
+  (`e, ɛ → ø` and `e, ɛ → ə`), not 4.
 - A long s is the single symbol `S`, so `from = "s"` does **not** change it.
   Add `double_long_s = true` to the block to replace each `S` with the
   replacement written twice in the same version (`s → θ` and `S → θθ`).

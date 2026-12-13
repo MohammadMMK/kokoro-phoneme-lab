@@ -45,16 +45,23 @@ def load_settings(path: str | Path) -> Settings:
     # Every item in every `to` list becomes its own variant.
     variants = [Variant(label="original")]
     for rule in raw.get("substitutions", []):
-        source = rule["from"]
+        # `from` is one phoneme ("e") or a list (["e", "ɛ"]): with a list, every
+        # phoneme in it is replaced by the same target in the same version.
+        sources = rule["from"] if isinstance(rule["from"], list) else [rule["from"]]
+        if not sources:
+            raise ValueError("`from` must not be an empty list")
+        source, others = sources[0], sources[1:]
         # Kokoro writes a long s as one symbol, "S". With double_long_s = true,
         # each S becomes the replacement written twice (S -> θθ when s -> θ).
         double = rule.get("double_long_s", False)
-        if double and source != "s":
-            raise ValueError(f'double_long_s only works with from = "s", not {source!r}')
+        if double and "s" not in sources:
+            raise ValueError(f'double_long_s only works when `from` includes "s", not {sources!r}')
         for target in rule["to"]:
-            extra = {"S": target * 2} if double else None
-            label = f"{source} → {target}" + (f" (S → {target * 2})" if double else "")
-            variants.append(Variant(label=label, source=source, target=target, extra=extra))
+            extra = {other: target for other in others}
+            if double:
+                extra["S"] = target * 2
+            label = f"{', '.join(sources)} → {target}" + (f" (S → {target * 2})" if double else "")
+            variants.append(Variant(label=label, source=source, target=target, extra=extra or None))
 
     return Settings(
         name=raw.get("name", path.stem),

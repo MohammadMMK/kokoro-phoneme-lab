@@ -1,0 +1,29 @@
+# The vowels e and ɛ, both replaced together by ø, ə, y.
+#   e, ɛ -> ø, ə, y      = 3 versions + the original
+# then run:
+#     python scripts/generate.py data/subs-E.toml
+# Results go to outputs/<file name>/index.html
+
+voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
+speed = 1         # 1.0 = normal speed
+seed  = 42          # same seed + same settings = identical audio, every time
+
+# Kokoro reads the text in chunks. Chunks end at a sentence end and
+# hold between min_tokens and max_tokens IPA symbols (1 symbol = 1 token).
+min_tokens = 100
+max_tokens = 250
+
+text = """Elena è sempre gentile con le sue sorelle; Renzo beve il tè e legge le notizie.
+Le mele e le pere sono nel cesto verde; Federica serve il pesce con le verdure.
+Teresa deve essere a Genova entro mezzogiorno; Ernesto vende elettrodomestici nel centro.
+Le tende della stanza sono blu; Pietro e Selene escono sempre insieme.
+Beatrice crede che l'estate sia bella; Emma perde sempre le chiavi."""
+
+# Each block below replaces one IPA phoneme ("from") with each item in "to".
+# Every item makes one extra version of the audio, next to the original.
+# "from" and "to" are written in IPA, exactly as `scripts/show_phonemes.py` prints them.
+
+# A list in "from" replaces all of its phonemes at once, in the same version.
+[[substitutions]]
+from = ["e", "ɛ"]
+to = ["ø", "ə", "y"]

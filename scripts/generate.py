@@ -85,8 +85,8 @@ def main():
 
     for v, variant in enumerate(settings.variants[1:], start=1):
         if not any(s["versions"][v]["source_spans"] for s in sentences):
-            print(f"  warning: {variant.source!r} never occurs in the IPA, "
-                  f"so '{variant.label}' will sound like the original.")
+            print(f"  warning: nothing to replace for '{variant.label}' in the IPA, "
+                  f"so it will sound like the original.")
 
     # 2. Group sentences into chunks of min_tokens..max_tokens.
     lengths = [longest(s["versions"]) for s in sentences]
