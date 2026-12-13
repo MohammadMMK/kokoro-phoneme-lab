@@ -138,8 +138,10 @@ def main():
     vocab = load_vocab()
     sentences, source_line, n_used, n_total, removed = load_texts(settings, vocab)
     changes = check_changes(settings, sentences)
+    cluster_note = (f"every s+t / s+k cluster is one of {settings.allowed_clusters}"
+                    if settings.allowed_clusters else "s+t / s+k clusters not checked")
     print(f"  all {len(conditions)} conditions use only their own mapping sets; "
-          f"every s+t / s+k cluster is one of {settings.allowed_clusters}; long s is never X+ː")
+          f"{cluster_note}; long s is never X+ː")
 
     # 2. Chunks: same sentence groups for all conditions, sized on the longest one.
     lengths = [max(len(s[c]) for c in conditions) for s in sentences]

@@ -22,10 +22,6 @@ alignment_lag_ms = 52.5
 # voice style vector (the same for all conditions). It is not synthesized.
 reference = "original"
 
-# s+t and s+k must come from the same set (also in the inconsistent condition).
-# The run stops if any cluster in the input is not one of these.
-allowed_clusters = ["θʦ", "ʒtʰ", "zɖ", "θx", "ʒɡ", "zkʰ"]
-
 # Condition folder -> mapping sets it may use (checked on every phoneme).
 [conditions]
 consistent_1 = ["1"]
@@ -34,11 +30,12 @@ consistent_3 = ["3"]
 inconsistent = ["1", "2", "3"]
 
 # The three phoneme mappings: source phoneme -> replacement.
-# Long s ("sː" in the input; Kokoro's own phonemizer writes "S") has its own entry:
-# θ is doubled (θθ, never θː), ʒ and z keep the length mark. Long t and k are
-# their short replacement + ː (ʦː tʰː ɖː, xː ɡː kʰː). The run stops if a long s
-# is written any other way (e.g. θː), or with symbols from two sets.
+# Long s and long t ("sː", "tː" in the input) have their own entries:
+# θ is doubled (θθ, never θː), every other replacement keeps the length mark
+# (ʦː ʒː zː, tʰː dː). Long k is its short replacement + ː (xː ɡː kʰː). The run
+# stops if a long s or t is written any other way (e.g. θː), or with symbols
+# from two sets.
 [mappings]
-1 = { s = "θ", t = "ʦ",  k = "x",  "sː" = "θθ" }
-2 = { s = "ʒ", t = "tʰ", k = "ɡ",  "sː" = "ʒː" }
-3 = { s = "z", t = "ɖ",  k = "kʰ", "sː" = "zː" }
+1 = { s = "ʦ", t = "θ",  k = "x",  "sː" = "ʦː", "tː" = "θθ" }
+2 = { s = "ʒ", t = "tʰ", k = "ɡ",  "sː" = "ʒː", "tː" = "tʰː" }
+3 = { s = "z", t = "d",  k = "kʰ", "sː" = "zː", "tː" = "dː" }
