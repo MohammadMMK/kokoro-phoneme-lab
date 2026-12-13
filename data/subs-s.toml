@@ -9,7 +9,7 @@ seed  = 42          # same seed + same settings = identical audio, every time
 
 # Kokoro reads the text in chunks. Chunks end at a sentence end and
 # hold between min_tokens and max_tokens IPA symbols (1 symbol = 1 token).
-min_tokens = 100
+min_tokens = 80
 max_tokens = 250
 
 text = """Sessanta studenti stanchi salgono sulle scale scure; Silvia sorride sempre sotto il sole.
@@ -25,6 +25,6 @@ Sotto le stelle sussurra la sera; Sofia si sveglia sempre stanca, senza sapere s
 [[substitutions]]
 from = "s"
 double_long_s = true   # long s (Kokoro writes "S") becomes the replacement twice: S -> θθ, ʒʒ, ...
-to = [ 'θ', "ʒ", 'z', "ʃ", 'ʦ', 'ʂ', 'ꭧ' ]  
-
+to = [ 'θ', "ʒ", 'z', "ʃ", 'ʦ', 'ʂ', 'ꭧ', "ð" ] 
+#   
 

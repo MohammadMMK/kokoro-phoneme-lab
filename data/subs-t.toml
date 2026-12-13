@@ -3,7 +3,7 @@
 # Results go to outputs/<file name>/index.html
 
 voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
-speed = 1         # 1.0 = normal speed
+speed = 0.85         # 1.0 = normal speed
 seed  = 42          # same seed + same settings = identical audio, every time
 
 # Kokoro reads the text in chunks. Chunks end at a sentence end and
@@ -23,5 +23,5 @@ Stanotte tutti guardano le stelle; Il gatto tranquillo sta sul tappeto tutto il 
 
 [[substitutions]]
 from = "t"
-to = [  "ɖ","ʦ", "tʰ","θ","ʈ", "d", "th", "tᵝ" ]  
+to = [  "ɖ","ʦ", "tʰ","θ","ʈ", "d", "th", "tᵝ" , "ð"]  
 

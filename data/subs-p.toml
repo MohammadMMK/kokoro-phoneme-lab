@@ -3,7 +3,7 @@
 # Results go to outputs/<file name>/index.html
 
 voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
-speed = 1         # 1.0 = normal speed
+speed = 0.85         # 1.0 = normal speed
 seed  = 42          # same seed + same settings = identical audio, every time
 
 # Kokoro reads the text in chunks. Chunks end at a sentence end and
@@ -23,6 +23,6 @@ I prati sono pieni di papaveri; Pasquale pedala pianissimo per non perdere il pa
 
 [[substitutions]]
 from = "p"
-to = [ "ɸ", "pʰ", "pᵝ", "f", "b"]   # f and b are references for scripts/analyze_cues.py
+to = [ "ɸ", "pʰ", "pᵝ", "β", "f", "b", "v"]   # f and b are references for scripts/analyze_cues.py
 
 

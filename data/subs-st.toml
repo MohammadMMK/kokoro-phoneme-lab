@@ -25,8 +25,14 @@ Stasera la stella più lucente sta sopra la costa."""
 # Every item makes one extra version of the audio, next to the original.
 # "from" and "to" are written in IPA, exactly as `scripts/show_phonemes.py` prints them.
 
+
+# to = [ "θʦ", "θtʰ", "θɖ",
+#        "ʦθ", "ʦtʰ", "ʦɖ"
+#      "ʒʦ", "ʒtʰ", "ʒɖ",
+#      "zʦ", "ztʰ", "zɖ" ]
 [[substitutions]]
 from = "st"
-to = [ "θʦ", "θtʰ", "θɖ",
-       "ʒʦ", "ʒtʰ", "ʒɖ",
-       "zʦ", "ztʰ", "zɖ" ]
+ to = [
+        "ʦθ", "ʦtʰ", "ʦd",
+       "ʒθ", "ʒtʰ", "ʒd",
+       "zθ", "ztʰ", "zd" ]

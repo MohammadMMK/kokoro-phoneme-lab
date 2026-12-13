@@ -1,5 +1,5 @@
 # then run:
-#     python scripts/generate.py data/subs-ʧ.toml
+#     python scripts/generate.py data/subs-k.toml
 # Results go to outputs/<file name>/index.html
 
 voice = "im_nicola"   # "if_sara" (female) or "im_nicola" (male)
@@ -14,7 +14,8 @@ max_tokens = 250
 text = """La casa di Carlo è dietro il parco; Il cane corre sul campo.
 Chiara compra un chilo di pane; Questo libro costa poco.
 Marco beve un caffè caldo; La scuola è chiusa per il cattivo tempo.
-Il cuoco prepara la carne; Luca ha comprato una borsa nera per Carla.
+Il cuoco prepara la carne; Luca ha comprato una
+ borsa nera per Carla.
 Che bella giornata per andare in campagna con Paolo; Quanto costa il biglietto per Como?"""
 
 # Each block below replaces one IPA phoneme ("from") with each item in "to".
@@ -23,4 +24,4 @@ Che bella giornata per andare in campagna con Paolo; Quanto costa il biglietto p
 
 [[substitutions]]
 from = "k"
-to = [ "x", "kʰ", "kh", "ɡ", "Q", "ʁ" ]
+to = [ "x", "kʰ", "ɡ", "kh", "Q", "ʁ" ]
